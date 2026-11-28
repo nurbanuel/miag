@@ -42,10 +42,19 @@ class ResumeResource extends Resource
                     ->disk('public')
                     ->directory('resumes')
                     ->columnSpanFull(),
-                Forms\Components\RichEditor::make('content')
-                    ->label('Özgeçmiş İçeriği')
-                    ->required()
-                    ->columnSpanFull(),
+                Forms\Components\Section::make('Başkanın Özgeçmişi')
+                    ->description('Başkan sayfasında "Başkanın Özgeçmişi" bölümünde gösterilir.')
+                    ->schema([
+                        \App\Filament\Support\ContentForm::editor('content')
+                            ->hiddenLabel()
+                            ->required(),
+                    ]),
+                Forms\Components\Section::make('Başkanın Mesajı')
+                    ->description('Başkan sayfasında "Başkanın Mesajı" bölümünde gösterilir. Boş bırakılırsa sayfada "yakında yayımlanacaktır" notu gösterilir.')
+                    ->schema([
+                        \App\Filament\Support\ContentForm::editor('message')
+                            ->hiddenLabel(),
+                    ]),
             ]);
     }
 

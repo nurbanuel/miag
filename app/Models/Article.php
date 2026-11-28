@@ -49,13 +49,16 @@ class Article extends Model
     {
         $patterns = $key ? [self::CITIZEN_GUIDE_CATEGORIES[$key]] : array_values(self::CITIZEN_GUIDE_CATEGORIES);
 
-        return $query->whereHas('category', function ($q) use ($patterns) {
+        // Kategori artık ana (Rehberler) / alt (Vatandaş Rehberi) yapıda olabilir: ikisine de bakılır.
+        $matches = function ($q) use ($patterns) {
             $q->where(function ($q) use ($patterns) {
                 foreach ($patterns as $pattern) {
                     $q->orWhere('slug', 'like', '%'.$pattern.'%');
                 }
             });
-        });
+        };
+
+        return $query->where(fn ($q) => $q->whereHas('category', $matches)->orWhereHas('subCategory', $matches));
     }
 
     public function scopeExcludingCitizenGuide($query)
@@ -65,11 +68,13 @@ class Article extends Model
 
     public function isCitizenGuide(): bool
     {
-        $slug = (string) $this->category?->slug;
+        $slugs = [(string) $this->category?->slug, (string) $this->subCategory?->slug];
 
         foreach (self::CITIZEN_GUIDE_CATEGORIES as $pattern) {
-            if (str_contains($slug, $pattern)) {
-                return true;
+            foreach ($slugs as $slug) {
+                if ($slug !== '' && str_contains($slug, $pattern)) {
+                    return true;
+                }
             }
         }
 

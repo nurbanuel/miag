@@ -21,7 +21,7 @@ $localeHref = fn (string $url) => ($locale === 'en' ? '/en' : '').$url;
                 <span aria-hidden="true" class="hidden text-slate-600 sm:inline">&middot;</span>
                 <a href="{{ lroute('home') }}#newsletter-signup" class="hidden hover:text-white sm:inline">{{ __('Bülten') }}</a>
                 <span aria-hidden="true" class="hidden text-slate-600 sm:inline">&middot;</span>
-                <a href="{{ lroute('corporate') }}#iletisim" class="hidden hover:text-white sm:inline">{{ __('İletişim') }}</a>
+                <a href="{{ lroute('contact') }}" class="hidden hover:text-white sm:inline">{{ __('İletişim') }}</a>
                 <span aria-hidden="true" class="hidden text-slate-600 sm:inline">&middot;</span>
                 @auth
                     <span class="hidden max-w-[10rem] truncate text-white sm:inline" title="{{ auth()->user()->name }}">

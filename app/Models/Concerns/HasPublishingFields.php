@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *   Yönetim paneli bu kapsamı kaldırarak tüm kayıtları görür.
  * - sub_category_id: ana kategoriye bağlı alt kategori.
  * - spot: giriş paragrafı (lead).
+ * - show_in_news: "Haberlerde Yer Alsın" — ana sayfadaki MİARGEM’den bölümünde gösterilir.
  */
 trait HasPublishingFields
 {
@@ -22,8 +23,8 @@ trait HasPublishingFields
 
     public function initializeHasPublishingFields(): void
     {
-        $this->mergeFillable(['spot', 'sub_category_id', 'is_active']);
-        $this->mergeCasts(['is_active' => 'boolean']);
+        $this->mergeFillable(['spot', 'sub_category_id', 'is_active', 'show_in_news']);
+        $this->mergeCasts(['is_active' => 'boolean', 'show_in_news' => 'boolean']);
     }
 
     public function subCategory(): BelongsTo

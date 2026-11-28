@@ -53,8 +53,12 @@ class SiteSettingSeeder extends Seeder
             'footer_copyright_text' => 'MİARGEM. Tüm hakları saklıdır.',
             'corporate_page_title' => 'MİARGEM Kurumsal',
             'corporate_page_subtitle' => 'Mahallî İdareler Araştırma ve Geliştirme Merkezi',
-            'contact_email' => 'info@miargem.org',
-            'contact_phone' => '+90 (312) 000 00 00',
+            'contact_address' => 'Öveçler 1315 Cad. 16/8 Çankaya / ANKARA',
+            'contact_email' => 'miargem@miargem.org.tr',
+            'contact_phone' => '0312 473 84 24',
+            'social_facebook' => 'https://www.facebook.com/miargem',
+            'social_x' => 'https://x.com/miargem',
+            'social_instagram' => 'https://www.instagram.com/miargem.tr',
         ]);
     }
 }

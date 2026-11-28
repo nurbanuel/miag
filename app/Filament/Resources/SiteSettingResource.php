@@ -55,7 +55,7 @@ class SiteSettingResource extends Resource
             ]),
 
             Forms\Components\Section::make('İletişim Bilgileri')
-                ->description('Kurumsal sayfasındaki "İletişim" kutusunda ve Gizlilik, KVKK, Erişilebilirlik sayfalarında kullanılır.')
+                ->description('İletişim sayfasında (/iletisim), Kurumsal sayfasındaki "İletişim" kutusunda ve Erişilebilirlik sayfasında kullanılır. Sosyal medya kullanıcı adları adresten otomatik alınır.')
                 ->schema([
                     Forms\Components\TextInput::make('contact_email')
                         ->label('E-posta')
@@ -69,6 +69,18 @@ class SiteSettingResource extends Resource
                         ->label('Adres')
                         ->rows(2)
                         ->columnSpanFull(),
+                    Forms\Components\TextInput::make('social_facebook')
+                        ->label('Facebook Adresi')
+                        ->url()
+                        ->placeholder('https://www.facebook.com/miargem'),
+                    Forms\Components\TextInput::make('social_x')
+                        ->label('X Adresi')
+                        ->url()
+                        ->placeholder('https://x.com/miargem'),
+                    Forms\Components\TextInput::make('social_instagram')
+                        ->label('Instagram Adresi')
+                        ->url()
+                        ->placeholder('https://www.instagram.com/miargem.tr'),
                 ])->columns(2),
 
             Forms\Components\Section::make('Kurumsal Sayfası')->description('Yedek başlıklar: "Sayfalar > Kurumsal" kaydındaki Banner alanı doluysa sitede o kullanılır.')->schema([

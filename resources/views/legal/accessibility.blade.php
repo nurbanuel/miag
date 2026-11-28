@@ -9,7 +9,7 @@
                 <li>{{ __('Mobil cihazlarda duyarlı (responsive) menü ve düzen sağlanmıştır.') }}</li>
                 <li>{{ __('Renk kontrastları WCAG AA standardını gözetecek şekilde tasarlanmıştır.') }}</li>
             </ul>
-            <p>{{ __('Erişilebilirlik ile ilgili geri bildirimlerinizi :email adresinden bize iletebilirsiniz.', ['email' => $siteSettings?->contact_email ?: 'info@miargem.org']) }}</p>
+            <p>{{ __('Erişilebilirlik ile ilgili geri bildirimlerinizi :email adresinden bize iletebilirsiniz.', ['email' => $siteSettings?->contact_email ?: 'miargem@miargem.org.tr']) }}</p>
         </div>
     </x-container>
 </x-layout>

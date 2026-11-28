@@ -59,7 +59,12 @@ class EventResource extends Resource
                 ContentForm::featuredImage('events'),
                 ContentForm::activeToggle(),
                 Forms\Components\Toggle::make('is_featured')
-                    ->label('Manşete Ekle')
+                    ->label('Manşette Yer Alsın')
+                    ->helperText('İşaretli yayınlar ana sayfa manşet slider\'ında gösterilir (en son yüklenen 5 yayın).')
+                    ->default(false),
+                Forms\Components\Toggle::make('show_in_news')
+                    ->label('Haberlerde Yer Alsın')
+                    ->helperText('İşaretli yayınlar ana sayfadaki "MİARGEM’den" bölümünde gösterilir.')
                     ->default(false),
                 Forms\Components\DateTimePicker::make('visibility_start')
                     ->label('Manşet Görünürlük Başlangıcı'),
@@ -111,10 +116,19 @@ class EventResource extends Resource
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
+                Tables\Columns\ToggleColumn::make('is_featured')
+                    ->label('Manşet')
+                    ->onIcon('heroicon-m-star')
+                    ->onColor('warning'),
+                Tables\Columns\ToggleColumn::make('show_in_news')
+                    ->label('Haberlerde')
+                    ->onIcon('heroicon-m-newspaper'),
                 ContentForm::activeColumn(),
             ])
             ->filters([
                 ContentForm::activeFilter(),
+                Tables\Filters\TernaryFilter::make('is_featured')->label('Manşette'),
+                Tables\Filters\TernaryFilter::make('show_in_news')->label('Haberlerde'),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

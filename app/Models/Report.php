@@ -41,6 +41,17 @@ class Report extends Model
 
     public const SUB_CATEGORIES = ['Rapor' => 'Rapor', 'Analiz' => 'Analiz'];
 
+    protected static function booted(): void
+    {
+        // "Rapor ve Analizler > Rapor / Analiz" alt kategorisi seçildiyse tür etiketi onunla eşitlenir.
+        static::saving(function (self $report) {
+            $sub = $report->sub_category_id ? Category::find($report->sub_category_id)?->name : null;
+            if (in_array($sub, array_keys(self::SUB_CATEGORIES), true)) {
+                $report->sub_category = $sub;
+            }
+        });
+    }
+
     /**
      * Kartlardaki tür etiketi: "RAPOR" / "ANALİZ" (Türkçe büyük harf; i → İ).
      */

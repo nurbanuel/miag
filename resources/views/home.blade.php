@@ -2,70 +2,166 @@
     Ana Sayfa. Header (x-header) global layout üzerinden geliyor.
 --}}
 <x-layout>
+{{-- Manşet slider'ı (Alpine.js; Livewire ile gelen Alpine başlamadan önce kaydedilir) --}}
+<script>
+    document.addEventListener('alpine:init', () => {
+        window.Alpine.data('heroSlider', (count) => ({
+            active: 0,
+            count,
+            interval: 6000,
+            timer: null,
+            paused: false,
+            touchX: null,
+            init() {
+                const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                if (this.count > 1 && ! reduced) this.start();
+                document.addEventListener('visibilitychange', () => document.hidden ? this.stop() : (! this.paused && this.start()));
+            },
+            start() {
+                this.stop();
+                if (this.count < 2) return;
+                this.timer = setInterval(() => this.next(), this.interval);
+            },
+            stop() {
+                if (this.timer) clearInterval(this.timer);
+                this.timer = null;
+            },
+            pause() { this.paused = true; this.stop(); },
+            resume() {
+                this.paused = false;
+                if (! window.matchMedia('(prefers-reduced-motion: reduce)').matches) this.start();
+            },
+            go(index) {
+                this.active = (index + this.count) % this.count;
+                if (! this.paused) this.start(); // elle geçişte sayaç sıfırlanır
+            },
+            next() { this.go(this.active + 1); },
+            prev() { this.go(this.active - 1); },
+            touchStart(event) { this.touchX = event.changedTouches[0].clientX; this.stop(); },
+            touchEnd(event) {
+                if (this.touchX === null) return;
+                const dx = event.changedTouches[0].clientX - this.touchX;
+                this.touchX = null;
+                if (Math.abs(dx) > 40) dx < 0 ? this.next() : this.prev();
+                else if (! this.paused) this.start();
+            },
+        }));
+    });
+</script>
+
     {{-- Ana Manşet (Hero Section ve Sağ Sütun) --}}
     <section style="background-color: #f5f7f6;" class="w-full py-10 sm:py-14">
         <x-container>
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
                 {{-- Sol: Büyük araştırma manşeti kartı (3 kolonun 2'si) — düz lacivert-turkuaz degrade, çizgisiz --}}
+                {{-- Manşet slider'ı: "Manşette Yer Alsın" işaretli en son 5 yayın. Her slayt mevcut tekli manşet
+                     kartının birebir aynısıdır; slaytlar aynı ızgara hücresinde üst üste durur, böylece kutunun
+                     boyutu değişmez ve geçişte yükseklik sıçraması olmaz. --}}
+                @php
+                    $slides = $heroSlides->isNotEmpty() ? $heroSlides : collect([null]);
+                @endphp
                 <div
-                    @if (! empty($featuredContent['image']))
-                        style="background-color: #061024; background-image: url('{{ $featuredContent['image'] }}');"
-                    @else
-                        style="background: linear-gradient(135deg, #061024 0%, #0c2b42 100%);"
-                    @endif
-                    class="relative flex flex-col justify-between overflow-hidden rounded-2xl bg-cover bg-center p-8 text-white lg:col-span-2 lg:p-10"
+                    class="relative grid lg:col-span-2"
+                    x-data="heroSlider({{ $slides->count() }})"
+                    x-on:mouseenter="pause()"
+                    x-on:mouseleave="resume()"
+                    x-on:focusin="pause()"
+                    x-on:focusout="resume()"
+                    x-on:touchstart.passive="touchStart($event)"
+                    x-on:touchend.passive="touchEnd($event)"
+                    x-on:keydown.arrow-left="prev()"
+                    x-on:keydown.arrow-right="next()"
+                    role="region"
+                    aria-roledescription="carousel"
+                    aria-label="{{ __('Manşet') }}"
                 >
-                    {{-- Görsel varsa üzerine koyu lacivert karartma katmanı --}}
-                    @if (! empty($featuredContent['image']))
-                        {{-- Hafif genel ton + yalnızca metnin bulunduğu sol bölgede yumuşak geçiş --}}
-                        <div class="absolute inset-0 bg-gradient-to-r from-[#0f172a]/75 via-[#0f172a]/30 to-transparent"></div>
-                        <div class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0f172a]/45 to-transparent"></div>
-                    @endif
+                    @foreach ($slides as $featuredContent)
+                    <div
+                        @if (! empty($featuredContent['image']))
+                            style="background-color: #061024; background-image: url('{{ $featuredContent['image'] }}');"
+                        @else
+                            style="background: linear-gradient(135deg, #061024 0%, #0c2b42 100%);"
+                        @endif
+                        class="relative flex flex-col justify-between overflow-hidden rounded-2xl bg-cover bg-center p-8 text-white lg:p-10 [grid-area:1/1] transition-opacity duration-700 ease-in-out {{ $loop->first ? '' : 'pointer-events-none opacity-0' }}"
+                            :class="{ 'opacity-100 z-10': active === {{ $loop->index }}, 'pointer-events-none opacity-0 z-0': active !== {{ $loop->index }} }"
+                            x-bind:aria-hidden="(active !== {{ $loop->index }}).toString()"
+                            role="group"
+                            aria-roledescription="slayt"
+                            aria-label="{{ $loop->iteration }} / {{ $loop->count }}"
+                    >
+                        {{-- Görsel varsa üzerine koyu lacivert karartma katmanı --}}
+                        @if (! empty($featuredContent['image']))
+                            {{-- Hafif genel ton + yalnızca metnin bulunduğu sol bölgede yumuşak geçiş --}}
+                            <div class="absolute inset-0 bg-gradient-to-r from-[#0f172a]/75 via-[#0f172a]/30 to-transparent"></div>
+                            <div class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0f172a]/45 to-transparent"></div>
+                        @endif
 
-                    {{-- Üst blok: kicker + başlık --}}
-                    <div class="relative z-10">
-                        <div class="flex items-center gap-2">
-                            <span class="h-px w-6 shrink-0 bg-turquoise-400"></span>
-                            <span class="text-xs font-semibold uppercase tracking-[0.2em] text-turquoise-300 drop-shadow-sm">
-                                {{ $featuredContent ? ($featuredContent['type_label'] ?? __($featuredContent['module'])) : __('Rapor ve Analizler') }}
-                            </span>
+                        {{-- Üst blok: kicker + başlık --}}
+                        <div class="relative z-10">
+                            <div class="flex items-center gap-2">
+                                <span class="h-px w-6 shrink-0 bg-turquoise-400"></span>
+                                <span class="text-xs font-semibold uppercase tracking-[0.2em] text-turquoise-300 drop-shadow-sm">
+                                    {{ $featuredContent ? ($featuredContent['type_label'] ?? __($featuredContent['module'])) : __('Rapor ve Analizler') }}
+                                </span>
+                            </div>
+
+                            <{{ $loop->first ? 'h1' : 'h2' }} class="mt-6 max-w-2xl text-3xl font-bold leading-tight [text-shadow:0_2px_12px_rgba(15,23,42,0.55)] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.15]">
+                                {{ $featuredContent['title'] ?? __('Mahallî idarelerin ortak sorunları için ortak akıl') }}
+                            </{{ $loop->first ? 'h1' : 'h2' }}>
                         </div>
 
-                        <h1 class="mt-6 max-w-2xl text-3xl font-bold leading-tight [text-shadow:0_2px_12px_rgba(15,23,42,0.55)] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.15]">
-                            {{ $featuredContent['title'] ?? __('Mahallî idarelerin ortak sorunları için ortak akıl') }}
-                        </h1>
-                    </div>
-
-                    {{-- Alt blok: buton + tarih (solda), 360° rozeti (sağda) --}}
-                    <div class="relative z-10 mt-10 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 pb-1 pr-1">
-                        <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-                            <a href="{{ $featuredContent['url'] ?? lroute('reports.index') }}" class="inline-flex shrink-0 items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 hover:bg-slate-100">
-                                @if ($featuredContent)
-                                    {{ match ($featuredContent['type']) {
-                                        'report' => ! empty($featuredContent['is_analysis']) ? __('Analizi İncele') : __('Raporu İncele'),
-                                        'news' => __('Haberi Oku'),
-                                        'article' => __('Yazıyı Oku'),
-                                        'event' => __('Etkinliği İncele'),
-                                        default => __('İncele'),
-                                    } }} →
-                                @else
-                                    {{ __('Rapor ve analizleri incele') }} →
+                        {{-- Alt blok: buton + tarih (solda), 360° rozeti (sağda) --}}
+                        <div class="relative z-10 mt-10 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 pb-1 pr-1">
+                            <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+                                <a href="{{ $featuredContent['url'] ?? lroute('reports.index') }}" x-bind:tabindex="active === {{ $loop->index }} ? 0 : -1" class="inline-flex shrink-0 items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 hover:bg-slate-100">
+                                    @if ($featuredContent)
+                                        {{ match ($featuredContent['type']) {
+                                            'report' => ! empty($featuredContent['is_analysis']) ? __('Analizi İncele') : __('Raporu İncele'),
+                                            'news' => __('Haberi Oku'),
+                                            'article' => __('Yazıyı Oku'),
+                                            'event' => __('Etkinliği İncele'),
+                                            default => __('İncele'),
+                                        } }} →
+                                    @else
+                                        {{ __('Rapor ve analizleri incele') }} →
+                                    @endif
+                                </a>
+                                @if (! empty($featuredContent['date']))
+                                    <span class="shrink-0 text-sm text-white/80 drop-shadow-sm">{{ $featuredContent['date']->translatedFormat('j F Y') }}</span>
                                 @endif
-                            </a>
-                            @if (! empty($featuredContent['date']))
-                                <span class="shrink-0 text-sm text-white/80 drop-shadow-sm">{{ $featuredContent['date']->translatedFormat('j F Y') }}</span>
+                            </div>
+
+                            {{-- 360° etki analizi rozeti (yalnızca içerikte işaretliyse; koyu kare kutu, sağda) --}}
+                            @if (! empty($featuredContent['has_360_badge']))
+                                <div style="background-color: #0b1a2e;" class="mb-2 flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-lg border border-white/10 text-center leading-none">
+                                    <span class="text-sm font-bold">{{ __('360°') }}</span>
+                                    <span class="mt-1 text-[8px] font-medium text-white/60">{{ __('etki analizi') }}</span>
+                                </div>
                             @endif
                         </div>
-
-                        {{-- 360° etki analizi rozeti (yalnızca içerikte işaretliyse; koyu kare kutu, sağda) --}}
-                        @if (! empty($featuredContent['has_360_badge']))
-                            <div style="background-color: #0b1a2e;" class="mb-2 flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-lg border border-white/10 text-center leading-none">
-                                <span class="text-sm font-bold">{{ __('360°') }}</span>
-                                <span class="mt-1 text-[8px] font-medium text-white/60">{{ __('etki analizi') }}</span>
-                            </div>
-                        @endif
                     </div>
+
+                    @endforeach
+
+                    {{-- Nokta navigasyonu: kartın alt iç boşluğunda, alt orta hizada (içerikle çakışmaz) --}}
+                    @if ($slides->count() > 1)
+                        <div class="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex justify-center lg:bottom-4">
+                            <div class="pointer-events-auto flex items-center gap-2" role="tablist" aria-label="{{ __('Manşet slaytları') }}">
+                                @foreach ($slides as $slide)
+                                    <button
+                                        type="button"
+                                        role="tab"
+                                        x-on:click="go({{ $loop->index }})"
+                                        x-bind:aria-selected="(active === {{ $loop->index }}).toString()"
+                                        aria-label="{{ $loop->iteration }}. {{ __('manşet') }}: {{ $slide['title'] ?? '' }}"
+                                        class="h-2 rounded-full transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white {{ $loop->first ? 'w-6 bg-turquoise-400' : 'w-2 bg-white/40 hover:bg-white/70' }}"
+                                        x-bind:class="{ 'w-6 bg-turquoise-400': active === {{ $loop->index }}, 'w-2 bg-white/40 hover:bg-white/70': active !== {{ $loop->index }} }"
+                                    ></button>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                 </div>
 
                 {{-- Sağ: 4'lü promosyon sütunu (3 kolonun kalan 1'i) --}}
@@ -142,7 +238,7 @@
         </x-container>
     </section>
 
-    {{-- Haberler --}}
+    {{-- MİARGEM’den (Haberler) --}}
     <section style="background-color: #f5f7f6;" class="w-full py-14 sm:py-16">
         <x-container>
 
@@ -153,19 +249,19 @@
                         <span class="h-px w-6 shrink-0 bg-turquoise-500"></span>
                         <span class="text-xs font-semibold uppercase tracking-[0.2em] text-turquoise-700">{{ __('GÜNCEL') }}</span>
                     </div>
-                    <h2 class="mt-3 font-serif text-2xl font-bold text-navy-900 sm:text-3xl">{{ __('Haberler') }}</h2>
+                    <h2 class="mt-3 font-serif text-2xl font-bold text-navy-900 sm:text-3xl">{{ __('MİARGEM’den') }}</h2>
                 </div>
                 <a href="{{ lroute('news.index') }}" class="text-sm font-semibold text-turquoise-700 hover:text-turquoise-800 hover:underline">
-                    {{ __('Tüm haberler') }} →
+                    {{ __('Tümünü Gör') }} →
                 </a>
             </div>
 
             <div class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 @forelse ($news as $item)
-                    <a href="{{ lroute('news.show', $item) }}" class="group flex h-full flex-col overflow-hidden rounded-xl bg-white shadow-sm hover:shadow-md">
+                    <a href="{{ $item['url'] }}" class="group flex h-full flex-col overflow-hidden rounded-xl bg-white shadow-sm hover:shadow-md">
                         {{-- Görsel alanı (görsel yoksa kurumsal lacivert yedek zemin) --}}
-                        @if ($item->featured_image)
-                            <img src="{{ asset('storage/'.$item->featured_image) }}" alt="{{ $item->title }}" loading="lazy" class="h-40 w-full shrink-0 object-cover" />
+                        @if ($item['image'])
+                            <img src="{{ $item['image'] }}" alt="{{ $item['title'] }}" loading="lazy" class="h-40 w-full shrink-0 object-cover" />
                         @else
                             <span style="background: linear-gradient(135deg, #061024 0%, #0c2b42 100%);" class="flex h-40 w-full shrink-0 items-center justify-center" aria-hidden="true">
                                 <svg class="h-8 w-8 text-white/25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="2"/><path stroke-linecap="round" d="M7 9h10M7 13h10M7 17h6"/></svg>
@@ -175,17 +271,16 @@
                         {{-- İçerik: tarih + kategori üstte, başlık altta --}}
                         <span class="flex flex-1 flex-col p-5">
                             <span class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide">
-                                @if ($item->published_at)
-                                    <span class="shrink-0 text-red-700">{{ mb_strtoupper((string) $item->published_at->translatedFormat('j M')) }}</span>
+                                @if ($item['date'])
+                                    <span class="shrink-0 text-red-700">{{ mb_strtoupper((string) $item['date']->translatedFormat('j M')) }}</span>
                                 @endif
-                                @if ($item->published_at && $item->category)
+                                @if ($item['date'])
                                     <span class="h-3 w-px shrink-0 bg-navy-200" aria-hidden="true"></span>
                                 @endif
-                                @if ($item->category)
-                                    <span class="truncate text-turquoise-700">{{ $item->category->name }}</span>
-                                @endif
+                                {{-- Yayının alt kategorisi: Haber / Duyuru / Açıklama / Rapor / Analiz … --}}
+                                <span class="truncate text-turquoise-700">{{ $item['label'] }}</span>
                             </span>
-                            <span class="mt-2 block text-base font-semibold leading-snug text-navy-900 group-hover:text-turquoise-700">{{ $item->title }}</span>
+                            <span class="mt-2 block text-base font-semibold leading-snug text-navy-900 group-hover:text-turquoise-700">{{ $item['title'] }}</span>
                         </span>
                     </a>
                 @empty
@@ -369,9 +464,9 @@
                         @if ($article->featured_image)
                             <img src="{{ asset('storage/'.$article->featured_image) }}" alt="" loading="lazy" class="-mx-6 -mt-6 h-40 w-[calc(100%+3rem)] max-w-none object-cover" />
                         @endif
-                        <div class="flex items-center gap-3">
-                            <x-author-avatar :author="$article->author" :name="$authorName" size="md" />
-                            <span class="text-sm font-semibold text-navy-800">{{ $authorName }}</span>
+                        <div class="flex items-center gap-4">
+                            <x-author-avatar :author="$article->author" :name="$authorName" size="2xl" />
+                            <span class="min-w-0 text-sm font-semibold leading-snug text-navy-800">{{ $authorName }}</span>
                         </div>
 
                         <h3 class="text-lg font-bold leading-snug text-navy-900 group-hover:text-turquoise-700">
@@ -388,6 +483,50 @@
             </div>
         </x-container>
     </section>
+
+    {{-- MİARGEM TV: YouTube kanalındaki son 4 video (Yazılar bölümünün altında) --}}
+    @if (! empty($youtubeVideos))
+        <section style="background-color: #f5f7f6;" class="w-full py-14 sm:py-16" aria-labelledby="miargem-tv-heading">
+            <x-container>
+                <div class="flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="h-px w-6 shrink-0 bg-turquoise-500"></span>
+                            <span class="text-xs font-semibold uppercase tracking-[0.2em] text-turquoise-700">{{ __('MİARGEM TV') }}</span>
+                        </div>
+                        <h2 id="miargem-tv-heading" class="mt-3 font-serif text-2xl font-bold text-navy-900 sm:text-3xl">{{ __('YouTube Yayınları') }}</h2>
+                    </div>
+                    <a href="{{ $youtubeChannelUrl }}" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-turquoise-700 hover:text-turquoise-800 hover:underline">
+                        {{ __('Kanalı Gör') }} →<span class="sr-only"> ({{ __('yeni sekmede açılır') }})</span>
+                    </a>
+                </div>
+
+                <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                    @foreach ($youtubeVideos as $video)
+                        <a href="{{ $video['url'] }}" target="_blank" rel="noopener noreferrer" class="group flex h-full flex-col overflow-hidden rounded-xl bg-white shadow-sm hover:shadow-md">
+                            <span class="relative block aspect-video overflow-hidden bg-navy-900">
+                                <img src="{{ $video['thumbnail'] }}" alt="" loading="lazy" class="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+                                <span class="absolute inset-0 bg-[#0f172a]/10 transition group-hover:bg-[#0f172a]/30" aria-hidden="true"></span>
+                                {{-- Oynat ikonu --}}
+                                <span class="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+                                    <span class="flex h-12 w-16 items-center justify-center rounded-2xl bg-[#0f172a]/70 shadow-lg ring-1 ring-white/20 transition duration-300 group-hover:scale-110 group-hover:bg-red-600">
+                                        <svg class="ml-0.5 h-6 w-6 text-white" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 001.5.86l11-6.86a1 1 0 000-1.72l-11-6.86A1 1 0 008 5.14z"/></svg>
+                                    </span>
+                                </span>
+                            </span>
+                            <span class="flex flex-1 flex-col p-5">
+                                <span class="line-clamp-2 text-base font-semibold leading-snug text-navy-900 group-hover:text-turquoise-700">{{ $video['title'] }}</span>
+                                @if ($video['published_at'])
+                                    <time datetime="{{ $video['published_iso'] }}" class="mt-auto pt-3 text-xs font-medium text-navy-500">{{ $video['published_at'] }}</time>
+                                @endif
+                                <span class="sr-only">({{ __('YouTube’da yeni sekmede açılır') }})</span>
+                            </span>
+                        </a>
+                    @endforeach
+                </div>
+            </x-container>
+        </section>
+    @endif
 
     {{-- Proje/Sistem Kartları + Bülten --}}
     <section style="background-color: #f5f7f6;" class="w-full py-14 sm:py-16">

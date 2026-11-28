@@ -8,6 +8,8 @@ $sizes = [
     'md' => 'h-10 w-10 text-sm',
     'lg' => 'h-14 w-14 text-lg',
     'xl' => 'h-16 w-16 text-xl',
+    '2xl' => 'h-20 w-20 text-2xl',
+    '3xl' => 'h-28 w-28 text-4xl',
 ];
 $sizeClass = $sizes[$size] ?? $sizes['sm'];
 $palette = ['bg-turquoise-600', 'bg-navy-700', 'bg-[#8b1e3f]', 'bg-navy-500'];

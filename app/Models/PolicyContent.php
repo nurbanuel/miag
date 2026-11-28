@@ -37,7 +37,7 @@ class PolicyContent extends Model
 
     public const TYPE_LABELS = [
         'mevzuat_etki_notu' => 'Mevzuat Etki Notu',
-        'duzenleme_onerisi' => 'Düzenleme Önerisi',
+        'duzenleme_onerisi' => 'Düzenleme Önerileri',
         'politika_gundemi' => 'Politika Gündemi',
     ];
 
@@ -45,6 +45,12 @@ class PolicyContent extends Model
     {
         // Eski "summary" sütunu (zorunlu) spot ile eşitlenir.
         static::saving(function (self $content) {
+            // "Politika ve Mevzuat" alt kategorisi seçildiyse içerik türü onunla eşitlenir.
+            $sub = $content->sub_category_id ? Category::find($content->sub_category_id)?->name : null;
+            if ($sub && ($type = array_search($sub, self::TYPE_LABELS, true)) !== false) {
+                $content->type = $type;
+            }
+
             if (filled($content->spot)) {
                 $content->summary = $content->spot;
             } elseif (blank($content->summary)) {

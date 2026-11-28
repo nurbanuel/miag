@@ -14,5 +14,6 @@ class Resume extends Model
         'title',
         'image',
         'content',
+        'message',
     ];
 }

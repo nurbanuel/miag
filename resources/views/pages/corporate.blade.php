@@ -56,15 +56,39 @@ $filled = fn ($v) => filled(trim(strip_tags((string) $v)));
                 @if (filled($siteSettings?->contact_email) || filled($siteSettings?->contact_phone) || filled($siteSettings?->contact_address))
                     <div id="iletisim" class="mt-6 scroll-mt-24 rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
                         <p class="font-semibold text-gray-900">{{ __('İletişim') }}</p>
-                        @if (filled($siteSettings->contact_email))
-                            <p class="mt-2 text-sm text-gray-600"><a href="mailto:{{ $siteSettings->contact_email }}" class="hover:text-teal-700">{{ $siteSettings->contact_email }}</a></p>
+                        <dl class="mt-3 space-y-3 text-sm text-gray-600">
+                            @if (filled($siteSettings->contact_address))
+                                <div>
+                                    <dt class="text-xs font-semibold uppercase tracking-wide text-gray-400">{{ __('Adres') }}</dt>
+                                    <dd class="mt-0.5 whitespace-pre-line">{{ $siteSettings->contact_address }}</dd>
+                                </div>
+                            @endif
+                            @if (filled($siteSettings->contact_email))
+                                <div>
+                                    <dt class="text-xs font-semibold uppercase tracking-wide text-gray-400">{{ __('E-posta') }}</dt>
+                                    <dd class="mt-0.5"><a href="mailto:{{ $siteSettings->contact_email }}" class="break-all hover:text-teal-700">{{ $siteSettings->contact_email }}</a></dd>
+                                </div>
+                            @endif
+                            @if (filled($siteSettings->contact_phone))
+                                <div>
+                                    <dt class="text-xs font-semibold uppercase tracking-wide text-gray-400">{{ __('Telefon') }}</dt>
+                                    <dd class="mt-0.5"><a href="tel:{{ $siteSettings->contact_phone_href }}" class="hover:text-teal-700">{{ $siteSettings->contact_phone }}</a></dd>
+                                </div>
+                            @endif
+                        </dl>
+                        @if (count($siteSettings->socialLinks()))
+                            <ul class="mt-4 space-y-2 border-t border-gray-100 pt-4 text-sm">
+                                @foreach ($siteSettings->socialLinks() as $social)
+                                    <li>
+                                        <a href="{{ $social['url'] }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 text-gray-600 hover:text-teal-700">
+                                            @include('partials.social-icon', ['network' => $social['key'], 'class' => 'h-4 w-4 text-teal-700'])
+                                            <span>{{ $social['label'] }}: {{ $social['handle'] }}</span>
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
                         @endif
-                        @if (filled($siteSettings->contact_phone))
-                            <p class="mt-1 text-sm text-gray-600"><a href="tel:{{ preg_replace('/[^0-9+]/', '', $siteSettings->contact_phone) }}" class="hover:text-teal-700">{{ $siteSettings->contact_phone }}</a></p>
-                        @endif
-                        @if (filled($siteSettings->contact_address))
-                            <p class="mt-1 whitespace-pre-line text-sm text-gray-600">{{ $siteSettings->contact_address }}</p>
-                        @endif
+                        <a href="{{ lroute('contact') }}" class="mt-4 inline-block text-sm font-semibold text-teal-700 hover:underline">{{ __('İletişim sayfası') }} →</a>
                     </div>
                 @endif
             </aside>

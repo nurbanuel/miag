@@ -38,7 +38,12 @@ class NewsResource extends Resource
                     ->default(now()),
                 ContentForm::activeToggle(),
                 Forms\Components\Toggle::make('is_featured')
-                    ->label('Manşete Ekle')
+                    ->label('Manşette Yer Alsın')
+                    ->helperText('İşaretli yayınlar ana sayfa manşet slider\'ında gösterilir (en son yüklenen 5 yayın).')
+                    ->default(false),
+                Forms\Components\Toggle::make('show_in_news')
+                    ->label('Haberlerde Yer Alsın')
+                    ->helperText('İşaretli yayınlar ana sayfadaki "MİARGEM’den" bölümünde gösterilir.')
                     ->default(false),
                 Forms\Components\DateTimePicker::make('visibility_start')
                     ->label('Manşet Görünürlük Başlangıcı'),
@@ -59,11 +64,20 @@ class NewsResource extends Resource
                 Tables\Columns\TextColumn::make('title')->label('Başlık')->searchable()->sortable(),
                 Tables\Columns\TextColumn::make('category.name')->label('Kategori')->badge()->sortable(),
                 Tables\Columns\TextColumn::make('published_at')->label('Yayın Tarihi')->date('d.m.Y')->sortable(),
+                Tables\Columns\ToggleColumn::make('is_featured')
+                    ->label('Manşet')
+                    ->onIcon('heroicon-m-star')
+                    ->onColor('warning'),
+                Tables\Columns\ToggleColumn::make('show_in_news')
+                    ->label('Haberlerde')
+                    ->onIcon('heroicon-m-newspaper'),
                 ContentForm::activeColumn(),
             ])
             ->defaultSort('published_at', 'desc')
             ->filters([
                 ContentForm::activeFilter(),
+                Tables\Filters\TernaryFilter::make('is_featured')->label('Manşette'),
+                Tables\Filters\TernaryFilter::make('show_in_news')->label('Haberlerde'),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

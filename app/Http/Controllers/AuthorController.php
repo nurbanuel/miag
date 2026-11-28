@@ -7,10 +7,16 @@ use Illuminate\View\View;
 
 class AuthorController extends Controller
 {
+    /** Yazar arşivi: fotoğraf, biyografi ve yazarın yayındaki tüm yazıları (en yeniden eskiye). */
     public function show(Author $author): View
     {
-        $author->load(['articles' => fn ($q) => $q->latest('published_at')]);
+        // Pasif yazılar, Article modelinin "active" global kapsamıyla zaten listelenmez.
+        $articles = $author->articles()
+            ->with(['category', 'author'])
+            ->latest('published_at')
+            ->latest('id')
+            ->paginate(12);
 
-        return view('authors.show', compact('author'));
+        return view('pages.author-articles', compact('author', 'articles'));
     }
 }

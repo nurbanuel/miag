@@ -35,4 +35,12 @@ return [
         ],
     ],
 
+
+    // MİARGEM TV: ana sayfadaki YouTube bloğu (App\Services\YouTubeService). API anahtarı gerekmez.
+    // YOUTUBE_CHANNEL_ID verilirse kanal sayfası taranmadan doğrudan kullanılır.
+    'youtube' => [
+        'channel_url' => env('YOUTUBE_CHANNEL_URL', 'https://www.youtube.com/@M%C4%B0ARGEMTV'),
+        'channel_id' => env('YOUTUBE_CHANNEL_ID'),
+    ],
+
 ];

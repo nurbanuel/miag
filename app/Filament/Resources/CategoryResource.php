@@ -57,10 +57,18 @@ class CategoryResource extends Resource
             ->columns([
                 Tables\Columns\TextColumn::make('name')->label('Kategori Adı')->searchable()->sortable(),
                 Tables\Columns\TextColumn::make('parent.name')->label('Üst Kategori')->badge()->color('gray')->placeholder('— Ana kategori')->sortable(),
+                Tables\Columns\TextColumn::make('children_count')->label('Alt Kategori')->counts('children')->badge()->color('info')->toggleable(),
                 Tables\Columns\TextColumn::make('slug')->label('Slug')->searchable(),
                 Tables\Columns\TextColumn::make('created_at')->label('Oluşturulma')->dateTime('d.m.Y H:i')->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->modifyQueryUsing(fn ($query) => $query->with('parent'))
             ->filters([
+                Tables\Filters\SelectFilter::make('parent')
+                    ->label('Ana Kategori')
+                    ->options(fn () => Category::whereNull('parent_id')->whereHas('children')->orderBy('name')->pluck('name', 'id'))
+                    ->query(fn ($query, array $data) => filled($data['value'] ?? null)
+                        ? $query->where(fn ($q) => $q->whereKey($data['value'])->orWhere('parent_id', $data['value']))
+                        : $query),
                 Tables\Filters\TernaryFilter::make('parent_id')
                     ->label('Kategori Seviyesi')
                     ->nullable()

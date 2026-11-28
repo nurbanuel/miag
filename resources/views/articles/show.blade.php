@@ -62,6 +62,9 @@
                                 {!! $article->author->bio_html !!}
                             </div>
                         @endif
+                        <a href="{{ lroute('authors.show', $article->author) }}" class="mt-4 inline-flex items-center gap-1 border-t border-navy-100 pt-3 text-sm font-semibold text-turquoise-700 hover:text-turquoise-800 hover:underline">
+                            {{ __('Yazarın Diğer Yazıları') }} <span aria-hidden="true">→</span>
+                        </a>
                     </div>
                 </div>
             </aside>

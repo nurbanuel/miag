@@ -35,8 +35,9 @@ $registerSiteRoutes = function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');
 
     Route::get('/kurumsal', [CorporateController::class, 'index'])->name('corporate');
+    Route::view('/iletisim', 'pages.contact')->name('contact');
     Route::get('/baskan', fn () => view('pages.president', [
-        'resume' => \App\Models\Resume::first(),
+        'resume' => \App\Models\Resume::latest('id')->first(),
     ]))->name('president');
 
     Route::get('/rapor-ve-analizler', [ReportController::class, 'index'])->name('reports.index');
@@ -57,7 +58,9 @@ $registerSiteRoutes = function () {
     Route::get('/vatandas-rehberi/{kategori?}', [CitizenGuideController::class, 'index'])
         ->whereIn('kategori', array_keys(\App\Models\Article::CITIZEN_GUIDE_CATEGORIES))
         ->name('citizen-guide.index');
-    Route::get('/yazarlar/{author:slug}', [AuthorController::class, 'show'])->name('authors.show');
+    Route::get('/yazar/{author:slug}', [AuthorController::class, 'show'])->name('authors.show');
+    // Eski yazar adresi yeni arşiv sayfasına yönlendirilir.
+    Route::get('/yazarlar/{slug}', fn (string $slug) => redirect(lroute('authors.show', ['author' => $slug]), 301))->name('authors.legacy');
 
     Route::get('/etkinlikler', [EventController::class, 'index'])->name('events.index');
     Route::get('/etkinlikler/{event:slug}', [EventController::class, 'show'])->name('events.show');

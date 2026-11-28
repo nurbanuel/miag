@@ -39,13 +39,19 @@ class AuthorResource extends Resource
                 Forms\Components\FileUpload::make('avatar_path')
                     ->label('Profil Fotoğrafı')
                     ->image()
-                    ->avatar()
                     ->imageEditor()
+                    ->imageCropAspectRatio('1:1')
+                    ->imageEditorAspectRatios(['1:1'])
                     ->circleCropper()
+                    ->imagePreviewHeight('220')
+                    ->deletable(true)
+                    ->openable()
+                    ->downloadable()
+                    ->nullable()
                     ->disk('public')
                     ->directory('authors')
                     ->maxSize(4096)
-                    ->helperText('Kare, en az 400×400 px bir fotoğraf önerilir. Yüklenmezse baş harflerden avatar gösterilir.'),
+                    ->helperText('Kare, en az 400×400 px bir fotoğraf önerilir. Mevcut fotoğrafı kaldırmak için önizlemenin sağ üstündeki çarpı/çöp kutusu simgesine tıklayın; yerine yenisini yükleyebilirsiniz. Fotoğraf yoksa baş harflerden avatar gösterilir.'),
                 Forms\Components\RichEditor::make('bio')
                     ->label('Biyografi')
                     ->toolbarButtons([

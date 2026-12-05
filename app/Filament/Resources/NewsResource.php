@@ -20,11 +20,11 @@ class NewsResource extends Resource
 
     protected static ?string $navigationGroup = 'İçerik Yönetimi';
 
-    protected static ?string $modelLabel = 'Haber';
+    protected static ?string $modelLabel = 'MİARGEM’den İçeriği';
 
-    protected static ?string $pluralModelLabel = 'Haberler';
+    protected static ?string $pluralModelLabel = 'MİARGEM’den';
 
-    protected static ?string $navigationLabel = 'Haberler';
+    protected static ?string $navigationLabel = 'MİARGEM’den';
 
     public static function form(Form $form): Form
     {

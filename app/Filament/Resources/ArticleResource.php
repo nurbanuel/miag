@@ -124,7 +124,10 @@ class ArticleResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         // Pasif içerikler de panelde listelenir ve düzenlenebilir.
-        return parent::getEloquentQuery()->withoutGlobalScope('active');
+        // Rehberler kategorisindeki içerikler "Rehberler" ekranında yönetilir; Yazılar listesinde görünmez.
+        return parent::getEloquentQuery()
+            ->withoutGlobalScope('active')
+            ->whereDoesntHave('category', fn (Builder $q) => $q->where('name', 'Rehberler'));
     }
 
     public static function getPages(): array

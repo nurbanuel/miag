@@ -36,49 +36,43 @@ class Article extends Model
         ];
     }
 
+    /** Rehberler ana kategorisinin slug'ı. */
+    public const GUIDES_ROOT_SLUG = 'rehberler';
+
     /**
-     * Vatandaş Rehberi menüsünde listelenen kategoriler (slug parçaları).
-     * Eşleşme slug üzerinden LIKE ile yapılır; Türkçe karakter/büyük-küçük harf farkından etkilenmez.
+     * Rehberler menüsündeki alt kategoriler: URL parçası => alt kategori slug'ı.
      */
     public const CITIZEN_GUIDE_CATEGORIES = [
-        'rehber' => 'vatandas-rehberi',
-        'bunlari-biliyor-musunuz' => 'biliyor-musunuz',
+        'vatandas-rehberi' => 'vatandas-rehberi',
+        'belediye-hizmet-rehberi' => 'belediye-hizmet-rehberi',
     ];
 
+    /** Rehberler ana kategorisindeki içerikler; $key verilirse yalnızca o alt kategori. */
     public function scopeCitizenGuide($query, ?string $key = null)
     {
-        $patterns = $key ? [self::CITIZEN_GUIDE_CATEGORIES[$key]] : array_values(self::CITIZEN_GUIDE_CATEGORIES);
+        $query->whereHas('category', fn ($q) => $q->where('slug', self::GUIDES_ROOT_SLUG));
 
-        // Kategori artık ana (Rehberler) / alt (Vatandaş Rehberi) yapıda olabilir: ikisine de bakılır.
-        $matches = function ($q) use ($patterns) {
-            $q->where(function ($q) use ($patterns) {
-                foreach ($patterns as $pattern) {
-                    $q->orWhere('slug', 'like', '%'.$pattern.'%');
-                }
-            });
-        };
+        if ($key !== null) {
+            $query->whereHas('subCategory', fn ($q) => $q->where('slug', self::CITIZEN_GUIDE_CATEGORIES[$key]));
+        }
 
-        return $query->where(fn ($q) => $q->whereHas('category', $matches)->orWhereHas('subCategory', $matches));
+        return $query;
     }
 
     public function scopeExcludingCitizenGuide($query)
     {
-        return $query->whereNot(fn ($q) => $q->citizenGuide());
+        return $query->where(fn ($q) => $q->whereNull('category_id')->orWhereDoesntHave('category', fn ($q) => $q->where('slug', self::GUIDES_ROOT_SLUG)));
     }
 
     public function isCitizenGuide(): bool
     {
-        $slugs = [(string) $this->category?->slug, (string) $this->subCategory?->slug];
+        return $this->category?->slug === self::GUIDES_ROOT_SLUG;
+    }
 
-        foreach (self::CITIZEN_GUIDE_CATEGORIES as $pattern) {
-            foreach ($slugs as $slug) {
-                if ($slug !== '' && str_contains($slug, $pattern)) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+    /** Ön yüz adresi: rehberler /rehberler/{slug}, diğer yazılar /yazilar/{slug}. */
+    public function publicUrl(): string
+    {
+        return lroute($this->isCitizenGuide() ? 'guides.show' : 'articles.show', $this);
     }
 
     public function author(): BelongsTo

@@ -17,11 +17,11 @@ class SiteSettingSeeder extends Seeder
                 ['title' => 'Politika & Mevzuat', 'url' => '/politika-ve-mevzuat'],
                 ['title' => 'Yazılar', 'url' => '/yazilar'],
                 [
-                    'title' => 'Vatandaş Rehberi',
-                    'url' => '/vatandas-rehberi',
+                    'title' => 'Rehberler',
+                    'url' => '/rehberler',
                     'children' => [
-                        ['title' => 'Vatandaş Rehberi', 'url' => '/vatandas-rehberi/rehber'],
-                        ['title' => 'Bunları Biliyor Musunuz?', 'url' => '/vatandas-rehberi/bunlari-biliyor-musunuz'],
+                        ['title' => 'Vatandaş Rehberi', 'url' => '/rehberler/vatandas-rehberi'],
+                        ['title' => 'Belediye Hizmet Rehberi', 'url' => '/rehberler/belediye-hizmet-rehberi'],
                     ],
                 ],
                 [

@@ -28,7 +28,7 @@ class HomeController extends Controller
 
         $featuredReports = Report::with('category')->latest('created_at')->latest('id')->take(3)->get();
 
-        $featuredArticles = Article::with('author')->latest('published_at')->take(3)->get();
+        $featuredArticles = Article::with('author')->excludingCitizenGuide()->latest('published_at')->take(3)->get();
 
         $upcomingEvent = Event::where('starts_at', '>', now())->orderBy('starts_at')->first();
 
@@ -82,7 +82,7 @@ class HomeController extends Controller
             'title' => $item->title,
             'spot' => $item->lead,
             'image' => $item->featured_image ? asset('storage/'.$item->featured_image) : null,
-            'url' => lroute($route, $item),
+            'url' => $item instanceof Article ? $item->publicUrl() : lroute($route, $item),
             'date' => $item->{$dateColumn} ?? $item->created_at,
             'label' => $label,
             'created_at' => $item->created_at,
@@ -173,7 +173,7 @@ class HomeController extends Controller
 
         $typeLabel = match ($type) {
             'report' => $item->type_label,                                   // RAPOR / ANALİZ
-            'article' => $item->category?->name ?: __('YAZI'),              // Yazı kategorisi
+            'article' => $item->isCitizenGuide() ? ($item->subCategory?->name ?? $item->category?->name) : ($item->category?->name ?: __('YAZI')),              // Yazı kategorisi
             default => __($moduleLabel),
         };
 
@@ -183,7 +183,7 @@ class HomeController extends Controller
             'title' => $item->title,
             'spot' => $item->lead,
             'date' => $item->{$dateColumn} ?? $item->created_at,
-            'url' => lroute($route, $item),
+            'url' => $item instanceof Article ? $item->publicUrl() : lroute($route, $item),
             'image' => $item->featured_image ? asset('storage/'.$item->featured_image) : null,
             'module' => $moduleLabel,
             'type_label' => $typeLabel,

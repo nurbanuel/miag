@@ -25,7 +25,7 @@ class SearchController extends Controller
                     'type' => $r->sub_category ?: 'Rapor', 'title' => $r->title, 'excerpt' => \Illuminate\Support\Str::limit(strip_tags($r->summary ?: $r->content), 160), 'href' => lroute('reports.show', $r),
                 ]))
                 ->concat(Article::where('title', 'like', $term)->orWhere('excerpt', 'like', $term)->get()->map(fn ($a) => [
-                    'type' => 'Yazı', 'title' => $a->title, 'excerpt' => $a->excerpt, 'href' => lroute('articles.show', $a),
+                    'type' => $a->isCitizenGuide() ? 'Rehber' : 'Yazı', 'title' => $a->title, 'excerpt' => $a->excerpt, 'href' => $a->publicUrl(),
                 ]))
                 ->concat(PolicyContent::where('title', 'like', $term)->orWhere('summary', 'like', $term)->get()->map(fn ($p) => [
                     'type' => 'Mevzuat', 'title' => $p->title, 'excerpt' => $p->summary, 'href' => lroute('policy.show', $p),

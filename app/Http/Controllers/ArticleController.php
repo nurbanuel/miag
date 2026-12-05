@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Article;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 class ArticleController extends Controller
@@ -14,9 +15,14 @@ class ArticleController extends Controller
         return view('articles.index', compact('articles'));
     }
 
-    public function show(Article $article): View
+    public function show(Article $article): View|RedirectResponse
     {
-        $article->load(['author', 'category']);
+        $article->load(['author', 'category', 'subCategory']);
+
+        // Rehber kayıtları Yazılar şablonunda açılmaz; eski /yazilar/{slug} adresi kalıcı yönlendirilir.
+        if ($article->isCitizenGuide()) {
+            return redirect()->to(lroute('guides.show', $article), 301);
+        }
 
         return view('articles.show', compact('article'));
     }

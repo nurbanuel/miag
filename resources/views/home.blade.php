@@ -169,26 +169,26 @@
 
                     {{-- Kart 1: Etkinlikler (yaklaşan etkinlik varsa onu, yoksa genel takvim erişimini gösterir) --}}
                     @if ($upcomingEvent)
-                        <a href="{{ lroute('events.show', $upcomingEvent) }}" class="group flex items-center gap-4 rounded-2xl bg-amber-50 p-4">
-                            <span class="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-full bg-red-600 text-white leading-none">
+                        <a href="{{ lroute('events.show', $upcomingEvent) }}" class="group flex items-center gap-4 rounded-2xl bg-gradient-to-br from-[#0891B2] to-[#0E7490] p-4 text-white shadow-sm ring-1 ring-white/10 transition hover:shadow-md hover:brightness-110">
+                            <span class="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-full bg-white text-[#0E7490] leading-none shadow-sm">
                                 <span class="text-sm font-bold">{{ $upcomingEvent->starts_at->format('d') }}</span>
                                 <span class="text-[10px] font-semibold uppercase">{{ mb_strtoupper((string) $upcomingEvent->starts_at->translatedFormat('M')) }}</span>
                             </span>
                             <span class="min-w-0">
-                                <span class="block text-xs font-semibold uppercase tracking-wide text-red-700">{{ __('YAKLAŞAN ETKİNLİK') }}</span>
-                                <span class="mt-0.5 block truncate font-semibold text-navy-900 group-hover:text-red-700">{{ $upcomingEvent->title }}</span>
-                                <span class="mt-0.5 block text-xs font-medium text-navy-500 group-hover:text-red-700">{{ $upcomingEvent->starts_at->translatedFormat('j F Y, H:i') }} →</span>
+                                <span class="block text-xs font-semibold uppercase tracking-wide text-cyan-100">{{ __('YAKLAŞAN ETKİNLİK') }}</span>
+                                <span class="mt-0.5 block truncate font-semibold text-white">{{ $upcomingEvent->title }}</span>
+                                <span class="mt-0.5 block text-xs font-medium text-cyan-50/90 group-hover:text-white">{{ $upcomingEvent->starts_at->translatedFormat('j F Y, H:i') }} →</span>
                             </span>
                         </a>
                     @else
-                        <a href="{{ lroute('events.index') }}" class="group flex items-center gap-4 rounded-2xl bg-amber-50 p-4">
-                            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-600 text-white">
+                        <a href="{{ lroute('events.index') }}" class="group flex items-center gap-4 rounded-2xl bg-gradient-to-br from-[#0891B2] to-[#0E7490] p-4 text-white shadow-sm ring-1 ring-white/10 transition hover:shadow-md hover:brightness-110">
+                            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-[#0E7490] shadow-sm">
                                 <svg class="h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4.5" width="14" height="12" rx="2"/><path stroke-linecap="round" d="M3 8.5h14M7 3v3M13 3v3"/></svg>
                             </span>
                             <span class="min-w-0">
-                                <span class="block text-xs font-semibold uppercase tracking-wide text-red-700">{{ __('ETKİNLİK TAKVİMİ') }}</span>
-                                <span class="mt-0.5 block truncate font-semibold text-navy-900 group-hover:text-red-700">{{ __('Tüm etkinlikler ve arşiv') }}</span>
-                                <span class="mt-0.5 block text-xs font-medium text-navy-500 group-hover:text-red-700">{{ __('Takvimi görüntüle') }} →</span>
+                                <span class="block text-xs font-semibold uppercase tracking-wide text-cyan-100">{{ __('ETKİNLİK TAKVİMİ') }}</span>
+                                <span class="mt-0.5 block truncate font-semibold text-white">{{ __('Tüm etkinlikler ve arşiv') }}</span>
+                                <span class="mt-0.5 block text-xs font-medium text-cyan-50/90 group-hover:text-white">{{ __('Takvimi görüntüle') }} →</span>
                             </span>
                         </a>
                     @endif
@@ -446,7 +446,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <span class="h-px w-6 shrink-0 bg-turquoise-500"></span>
-                        <span class="text-xs font-semibold uppercase tracking-[0.2em] text-turquoise-700">{{ __('İmzalı Değerlendirmeler') }}</span>
+                        <span class="text-xs font-semibold uppercase tracking-[0.2em] text-turquoise-700">{{ __('MİARGEM Perspektif') }}</span>
                     </div>
                     <h2 class="mt-3 font-serif text-2xl font-bold text-navy-900 sm:text-3xl">{{ __('Yazılar') }}</h2>
                 </div>

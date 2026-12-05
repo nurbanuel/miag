@@ -55,9 +55,15 @@ $registerSiteRoutes = function () {
 
     Route::get('/yazilar', [ArticleController::class, 'index'])->name('articles.index');
     Route::get('/yazilar/{article:slug}', [ArticleController::class, 'show'])->name('articles.show');
-    Route::get('/vatandas-rehberi/{kategori?}', [CitizenGuideController::class, 'index'])
+    Route::get('/rehberler/{kategori?}', [CitizenGuideController::class, 'index'])
         ->whereIn('kategori', array_keys(\App\Models\Article::CITIZEN_GUIDE_CATEGORIES))
         ->name('citizen-guide.index');
+    Route::get('/rehberler/{guide:slug}', [CitizenGuideController::class, 'show'])->name('guides.show');
+    // Eski Vatandaş Rehberi adresleri yeni Rehberler sayfalarına yönlendirilir
+    // ("Bunları Biliyor Musunuz?" içerikleri Vatandaş Rehberi altına taşındı).
+    Route::get('/vatandas-rehberi/{eski?}', fn (?string $eski = null) => redirect(lroute('citizen-guide.index', [
+        'kategori' => $eski === 'belediye-hizmet-rehberi' ? 'belediye-hizmet-rehberi' : 'vatandas-rehberi',
+    ]), 301))->name('citizen-guide.legacy');
     Route::get('/yazar/{author:slug}', [AuthorController::class, 'show'])->name('authors.show');
     // Eski yazar adresi yeni arşiv sayfasına yönlendirilir.
     Route::get('/yazarlar/{slug}', fn (string $slug) => redirect(lroute('authors.show', ['author' => $slug]), 301))->name('authors.legacy');

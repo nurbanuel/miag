@@ -4,7 +4,11 @@
             @if ($article->isCitizenGuide())
                 <a href="{{ lroute('home') }}" class="hover:text-turquoise-700">{{ __('Ana Sayfa') }}</a>
                 <span class="mx-1.5">/</span>
-                <a href="{{ lroute('citizen-guide.index') }}" class="hover:text-turquoise-700">{{ __('Vatandaş Rehberi') }}</a>
+                <a href="{{ lroute('citizen-guide.index') }}" class="hover:text-turquoise-700">{{ __('Rehberler') }}</a>
+                @if ($article->subCategory && ($guideKey = array_search($article->subCategory->slug, \App\Models\Article::CITIZEN_GUIDE_CATEGORIES, true)))
+                    <span class="mx-1.5">/</span>
+                    <a href="{{ lroute('citizen-guide.index', ['kategori' => $guideKey]) }}" class="hover:text-turquoise-700">{{ $article->subCategory->name }}</a>
+                @endif
             @else
                 <a href="{{ lroute('articles.index') }}" class="hover:text-turquoise-700">{{ __('Yazılar') }}</a>
             @endif

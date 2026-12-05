@@ -12,6 +12,7 @@ class AuthorController extends Controller
     {
         // Pasif yazılar, Article modelinin "active" global kapsamıyla zaten listelenmez.
         $articles = $author->articles()
+            ->excludingCitizenGuide()
             ->with(['category', 'author'])
             ->latest('published_at')
             ->latest('id')
